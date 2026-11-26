@@ -1,6 +1,6 @@
 // Portions of this file are Copyright 2021 Google LLC, and licensed under GPL2+. See COPYING.
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {State, StatePersister} from '../state/app-state'
 import { Model } from '../state/model';
 import FullLayout from './FullLayout';
@@ -13,10 +13,26 @@ import { EmbedIcons } from './EmbedView';
 import { startBackgroundLoading } from '../background-loading';
 import { downloadSource, downloadUrl } from '../utils';
 import { buildFilename, type ExportFormat } from '../state/export-logic';
-
+import type { ViewerPanelHandle } from './ViewerPanel';
+import { selectedCameraPreset } from '../state/camera-presets.ts';
+import { presetOrbit, type ResolvedCamera } from '../state/mcp-tools-logic.ts';
 
 export function App({initialState, statePersister, fs}: {initialState: State, statePersister: StatePersister, fs: FS}) {
   const [state, setState] = useState(initialState);
+  const viewerRef = useRef<ViewerPanelHandle>(null);
+  const camera = state.output?.camera ?? selectedCameraPreset(state.parameterSet, state.params.vars);
+  const displayFileURL = state.output?.displayFileURL;
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!displayFileURL || !viewer || !camera) return;
+    const pose: ResolvedCamera = typeof camera === 'string'
+      ? { ...presetOrbit(camera), zoom: 1, target: 'auto', fov: 'auto' } : camera;
+    let cancelled = false;
+    void viewer.waitForModel(20_000).then(ready => {
+      if (ready && !cancelled) return viewer.setCamera(pose);
+    }).catch(error => console.warn('Could not apply the selected camera preset', error));
+    return () => { cancelled = true; };
+  }, [camera, displayFileURL, state.view.embed]);
   
   const model = new Model(fs, state, setState, statePersister);
   useEffect(() => model.init());
@@ -76,7 +92,7 @@ export function App({initialState, statePersister, fs}: {initialState: State, st
       <FSContext.Provider value={fs}>
         {state.view.embed
           ? <EmbedView
-              viewerRef={null}
+              viewerRef={viewerRef}
               isDark={isDark}
               fullscreen={fullscreen}
               onDownload={onDownload}
@@ -86,7 +102,7 @@ export function App({initialState, statePersister, fs}: {initialState: State, st
               exit={isFramed()
                 ? { label: 'Open full app in a new tab', icon: EmbedIcons.externalLink, href: () => fullAppUrl(window.location.href) }
                 : { label: 'Exit embed mode (full app)', icon: EmbedIcons.layout, onClick: () => model.mutate(s => { s.view.embed = false; s.view.customizerOverlay = false; }) }} />
-          : <FullLayout />}
+          : <FullLayout viewerRef={viewerRef} />}
       </FSContext.Provider>
     </ModelContext.Provider>
   );

@@ -198,7 +198,7 @@ export const CAMERA_PRESET_NAMES = Object.keys(CAMERA_PRESETS) as [CameraPresetN
 export function canonicalPreset(name: string): CameraPresetName | undefined {
   const n = name.toLowerCase();
   if (n === 'diagonal' || n === 'isometric') return 'iso';
-  return n in CAMERA_PRESETS ? (n as CameraPresetName) : undefined;
+  return Object.hasOwn(CAMERA_PRESETS, n) ? n as CameraPresetName : undefined;
 }
 
 export function clamp(v: number, lo: number, hi: number): number {
