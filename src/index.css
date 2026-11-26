@@ -12,3 +12,26 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+.native-resizable-panel {
+  box-sizing: border-box;
+  resize: horizontal;
+  border-inline-end: 1px solid var(--surface-200, #e5e7eb);
+  padding-bottom: 14px;
+}
+
+/* RTL puts the native grip on the left. Keep the panel content LTR. */
+.native-resizable-panel > :not(.panel-grip-focus) {
+  direction: ltr;
+}
+
+.panel-grip-focus {
+  inset-inline-end: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.panel-grip-focus:focus-visible {
+  outline: 2px solid var(--primary-color, #6366f1);
+  outline-offset: -2px;
+}
