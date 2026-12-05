@@ -1,5 +1,7 @@
 # OpenSCAD Playground
 
+For a private shared installation with Main and two persistent draft slots, see [Shared editor deployment](shared-editor/README.md).
+
 [Open the Demo](https://ochafik.com/openscad2)
 
 <a href="https://ochafik.com/openscad2" target="_blank">

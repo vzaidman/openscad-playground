@@ -128,7 +128,7 @@ function ViewerPanelInner({className, style, viewerRef, disableZoom, onCameraCha
   if (!model) throw new Error('No model');
 
   const state = model.state;
-  const [interactionPrompt, setInteractionPrompt] = useState('auto');
+  const [interactionPrompt, setInteractionPrompt] = useState(window.sharedStudio ? 'none' : 'auto');
   const modelViewerRef = useRef<any>(null);
   const axesViewerRef = useRef<any>(null);
   const toastRef = useRef<Toast>(null);

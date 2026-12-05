@@ -1,0 +1,16 @@
+.github-fork-ribbon { display: none !important; }
+#studio { display: grid; grid-template-columns: minmax(0, 1fr) auto; flex-shrink: 0; box-sizing: border-box; background: #102f35; color: white; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 16px; font: 16px system-ui; }
+#studio strong { margin-right: 16px; }
+#sync-status, #slot-hint { font-size: 14px; }
+#studio nav { display: flex; flex-wrap: wrap; gap: 6px; }
+#studio button { font: 14px system-ui; border: 1px solid #a4c3bf; color: white; border-radius: 5px; background: transparent; padding: 7px 10px; cursor: pointer; }
+#studio #save-model { background: #bceacb; color: #132e2a; }
+#studio button:disabled { opacity: .55; cursor: default; }
+#root { min-height: 0; }
+#studio nav:last-child { grid-column: 1 / -1; align-items: center; border-top: 1px solid #51716f; padding-top: 8px; }
+#studio a { text-decoration: none; font: 600 15px system-ui; color: #e4efed; border-radius: 4px; padding: 6px 15px; }
+#studio a:hover { background: #25474c; }
+#studio a[aria-current] { background: #e0f2ec; color: #173b38; }
+#studio a:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+#slot-hint { margin-left: 10px; color: #d5e7e3; }
+@media (max-width: 760px) { #studio { grid-template-columns: minmax(0, 1fr); } }

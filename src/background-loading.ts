@@ -84,6 +84,7 @@ let started: Promise<void> | undefined;
 
 /** Idempotent. Call once the first render is out of the way. */
 export function startBackgroundLoading(): Promise<void> {
+  if (window.sharedStudio) return Promise.resolve();
   return started ??= (async () => {
     if (isDataConstrained()) {
       // (Libraries are still fetched when something needs them, and the picker / completions start the mount.)

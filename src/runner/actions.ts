@@ -43,7 +43,8 @@ export const checkSyntax =
             let [[, content]] = result.outputs;
             content = new TextDecoder().decode(content as any);
             try {
-              parameterSet = JSON.parse(content)
+              const parsed = JSON.parse(content);
+              parameterSet = Array.isArray(parsed?.parameters) ? parsed : undefined;
               // console.log('PARAMETER SET', JSON.stringify(parameterSet, null, 2))
             } catch (e) {
               console.error(`Error while parsing parameter set: ${e}\n${content}`);

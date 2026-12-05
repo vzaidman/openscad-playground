@@ -1,6 +1,7 @@
 // Portions of this file are Copyright 2021 Google LLC, and licensed under GPL2+. See COPYING.
 
 import './public-path.ts';
+import loader from '@monaco-editor/loader';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { createEditorFS } from './fs/filesystem.ts';
@@ -31,6 +32,13 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 declare var BrowserFS: BrowserFSInterface
+
+declare global {
+  interface Window {
+    sharedStudio?: { open(): Promise<string>; track(source?: string): void };
+  }
+}
+if (window.sharedStudio) loader.config({paths: {vs: location.origin + '/vs'}});
 
 
 // Start downloading and compiling the engine right away (not on `load`): it is on the critical path
@@ -115,7 +123,12 @@ async function renderStandalone(fs: FS, root: ReactDOM.Root) {
   let statePersister: StatePersister;
   let persistedState: State | null = null;
 
-  if (isInStandaloneMode()) {
+  const studio = window.sharedStudio;
+  if (studio) {
+    const path = '/model.scad';
+    persistedState = createInitialState(null, {path, content: await studio.open()});
+    statePersister = {set: async ({params}) => studio.track(params.sources.find(s => s.path === path)?.content)};
+  } else if (isInStandaloneMode()) {
     const bfs: FS = (globalThis as any).BrowserFS.BFSRequire('fs');
     try {
       const data = JSON.parse(new TextDecoder("utf-8").decode(bfs.readFileSync('/state.json')));
